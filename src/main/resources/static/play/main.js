@@ -1,6 +1,9 @@
 import { BoardView } from './board-view.js';
+import { bindClueFit } from './clue-fit.js';
 import { Game, Phase } from './game.js';
+import { HintsDialog } from './hints.js';
 import { bindInput } from './input.js';
+import { KeyboardView } from './keyboard-view.js';
 import { PanelView } from './panel-view.js';
 import { Puzzle } from './puzzle.js';
 
@@ -8,6 +11,7 @@ const byId = (id) => document.getElementById(id);
 
 const boardEl = byId('board');
 const winDialog = byId('win');
+const keyboardEl = document.querySelector('.keyboard');
 
 const puzzle = Puzzle.fromBoard(boardEl);
 const game = new Game(puzzle);
@@ -22,15 +26,33 @@ const panel = new PanelView(
     answer: byId('answer'),
   },
   (delta) => game.step(delta),
+  (index) => game.clearSlot(index),
 );
+const keyboard = new KeyboardView(keyboardEl);
+const hints = new HintsDialog(game, {
+  dialog: byId('hints'),
+  openButton: byId('hints-open'),
+  closeButton: byId('hints-close'),
+  clueText: byId('hints-clue'),
+  answer: byId('hints-answer'),
+  reveal: byId('hint-reveal'),
+  trim: byId('hint-trim'),
+  solve: byId('hint-solve'),
+});
 
-game.subscribe((state) => {
+const renderAll = (state) => {
   board.render(state);
   panel.render(state);
+  keyboard.render(state);
+  hints.render(state);
+};
+
+game.subscribe((state) => {
+  renderAll(state);
   if (state.phase === Phase.COMPLETE && !winDialog.open) winDialog.showModal();
 });
 
-bindInput(game, document.querySelector('.keyboard'));
+bindInput(game, keyboardEl);
+bindClueFit(boardEl);
 
-board.render(game);
-panel.render(game);
+renderAll(game);

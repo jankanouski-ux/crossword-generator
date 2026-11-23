@@ -15,13 +15,16 @@ export class PanelView {
   #prev;
   #next;
   #answer;
+  #onClear;
 
   /**
    * @param {{clueCount: HTMLElement, clueText: HTMLElement, prev: HTMLButtonElement,
    *          next: HTMLButtonElement, answer: HTMLElement}} elements
    * @param {(delta: number) => void} onStep
+   * @param {(index: number) => void} onClear нажатие на клетку слова
    */
-  constructor(elements, onStep) {
+  constructor(elements, onStep, onClear) {
+    this.#onClear = onClear;
     this.#clueCount = elements.clueCount;
     this.#clueText = elements.clueText;
     this.#prev = elements.prev;
@@ -56,11 +59,15 @@ export class PanelView {
 
     this.#answer.replaceChildren(
       ...slots.map((slot, index) => {
-        const el = document.createElement('span');
+        const el = document.createElement('button');
+        el.type = 'button';
         el.className = 'answer__slot';
         el.textContent = slot.char;
+        el.disabled = !slot.char || slot.locked;
+        if (slot.char && !slot.locked) el.setAttribute('aria-label', `Очистить букву ${slot.char}`);
         el.classList.toggle('is-locked', slot.locked);
         el.classList.toggle('is-next', index === nextIndex);
+        el.addEventListener('click', () => this.#onClear(index));
         return el;
       }),
     );

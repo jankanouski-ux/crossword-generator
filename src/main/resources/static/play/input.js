@@ -21,6 +21,7 @@ export function bindInput(game, keyboardEl) {
   document.addEventListener('keydown', (event) => {
     if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
     if (document.getElementById('menu-toggle')?.checked) return;
+    if (document.querySelector('dialog[open]')) return;
 
     if (RUSSIAN_LETTER.test(event.key)) {
       game.typeLetter(event.key);

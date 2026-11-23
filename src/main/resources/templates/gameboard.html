@@ -14,7 +14,7 @@
 <body>
 <input type="checkbox" id="menu-toggle" class="sr-only">
 
-<div class="page">
+<div class="page page--game">
     <div class="gingham" aria-hidden="true"></div>
 
     <header class="site-header">
@@ -23,7 +23,10 @@
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
             </label>
             <h1 class="title" aria-label="Сканворды"><span class="cells" aria-hidden="true"><span class="cell" style="--tilt:-5deg;--lift:0px"><span class="cell__num">1</span>С</span><span class="cell" style="--tilt:3deg;--lift:1px">К</span><span class="cell" style="--tilt:-2deg;--lift:-1px"><span class="cell__num">2</span>А</span><span class="cell" style="--tilt:5deg;--lift:1px">Н</span><span class="cell cell--accent" style="--tilt:-3deg;--lift:0px">В</span><span class="cell" style="--tilt:2deg;--lift:-1px"><span class="cell__num">3</span>О</span><span class="cell" style="--tilt:-5deg;--lift:1px">Р</span><span class="cell" style="--tilt:4deg;--lift:0px"><span class="cell__num">4</span>Д</span><span class="cell" style="--tilt:-2deg;--lift:-1px">Ы</span></span></h1>
-            <span aria-hidden="true"></span>
+            <button type="button" class="hint-button" id="hints-open" aria-label="Подсказки" aria-haspopup="dialog">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V18h6v-1.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2Z"/></svg>
+                <span class="hint-button__label">Подсказки</span>
+            </button>
         </div>
     </header>
 
@@ -47,13 +50,19 @@
 
     <main class="play">
 
+        <div class="board-wrap">
         <div class="board" id="board" role="grid" aria-label="Игровое поле"
-             th:style="'grid-template-columns: repeat(' + ${puzzle.size} + ', 1fr);
-                grid-template-rows: repeat(' + ${puzzle.size} + ', 1fr)'">
+             th:style="'--n: ' + ${puzzle.size} + ';
+                grid-template-columns: repeat(' + ${puzzle.size} + ', minmax(0, 1fr));
+                grid-template-rows: repeat(' + ${puzzle.size} + ', minmax(0, 1fr))'">
             <th:block th:each="row, rowStat : ${grid}">
                 <div class="board__cell"
                      th:each="cell, colStat : ${row}"
-                     th:classappend="${cell.cssClass()}"
+                     th:classappend="${cell.cssClass()}
+                         + (${rowStat.first and colStat.first} ? ' corner-tl' : '')
+                         + (${rowStat.first and colStat.last} ? ' corner-tr' : '')
+                         + (${rowStat.last and colStat.first} ? ' corner-bl' : '')
+                         + (${rowStat.last and colStat.last} ? ' corner-br' : '')"
                      th:attr="data-row=${rowStat.index}, data-col=${colStat.index}">
       <span class="board__clue"
             th:if="${cell.entry != null}"
@@ -64,7 +73,9 @@
                 </div>
             </th:block>
         </div>
+        </div>
 
+        <div class="panel">
         <section class="clue" aria-label="Текущее задание">
             <button type="button" class="arrow" id="prev" aria-label="Предыдущее задание">
                 <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
@@ -121,8 +132,23 @@
                 <button type="button" class="key key--erase" data-erase aria-label="Стереть букву"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5H9l-7 7 7 7h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Z"/><path d="m18 9-6 6M12 9l6 6"/></svg></button>
             </div>
         </div>
+        </div>
     </main>
 </div>
+
+<dialog class="hints" id="hints" aria-labelledby="hints-title">
+    <button type="button" class="hints__close" id="hints-close" aria-label="Закрыть">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <h2 class="hints__title" id="hints-title">Подсказки</h2>
+    <p class="hints__clue" id="hints-clue"></p>
+    <div class="answer hints__answer" id="hints-answer" aria-label="Слово"></div>
+    <div class="hints__actions">
+        <button type="button" class="hint-action" id="hint-reveal">Открыть букву</button>
+        <button type="button" class="hint-action" id="hint-trim">Убрать лишние буквы</button>
+        <button type="button" class="hint-action hint-action--solve" id="hint-solve">Показать ответ</button>
+    </div>
+</dialog>
 
 <dialog class="win" id="win" aria-labelledby="win-title">
     <div class="win__medal" aria-hidden="true">🏅</div>

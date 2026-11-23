@@ -113,7 +113,13 @@ export function buildArrow(entry) {
   const toStart = point(sign(first.col - entry.clueCol), sign(first.row - entry.clueRow));
   const along = point(entry.step.col, entry.step.row);
 
-  const root = svg('svg', { viewBox: '-1 -1 3 3', 'aria-hidden': 'true', class: 'board__arrow' });
+  // На телефоне клетки слегка прямоугольные: стрелка растягивается вместе с клеткой.
+  const root = svg('svg', {
+    viewBox: '-1 -1 3 3',
+    preserveAspectRatio: 'none',
+    'aria-hidden': 'true',
+    class: 'board__arrow',
+  });
   root.append(...arrowShapes(arrowPoints(toStart, along)));
   return root;
 }

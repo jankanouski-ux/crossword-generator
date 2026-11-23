@@ -881,36 +881,189 @@ legend {
 
 /* ---------- Страница игры (play.html) ---------- */
 
-.play {
-  position: relative;
+/* Страница занимает ровно экран: шапка, поле (всё свободное место) и панель снизу */
+.page--game {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
-  max-width: 36rem;
-  margin: 0 auto;
-  padding: 1rem 1rem 3rem;
+  height: 100dvh;
+  overflow: hidden;
 }
 
-@media (min-width: 640px) {
-  .play {
-    gap: 2rem;
-    padding: 2.5rem 1.5rem 4rem;
+.page--game .site-header {
+  position: relative;
+  flex: none;
+}
+
+.page--game .site-header__row {
+  grid-template-columns: 1fr auto 1fr;
+  padding: 0.5rem 0.75rem;
+}
+
+.page--game .site-header__row > :first-child {
+  justify-self: start;
+}
+
+.page--game .cells {
+  --cell: clamp(1.4rem, 5.6vw, 2.2rem);
+}
+
+.hint-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  justify-self: end;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 800;
+  background: var(--primary);
+  border: 1px solid oklch(0.72 0.14 70 / 0.7);
+  border-radius: 0.75rem;
+  box-shadow: 0 2px 0 oklch(0.72 0.14 70 / 0.6);
+  transition: filter 0.15s, transform 0.1s, box-shadow 0.1s;
+}
+
+.hint-button:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+
+.hint-button:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+.hint-button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.hint-button__label {
+  display: none;
+}
+
+@media (min-width: 680px) {
+  .hint-button {
+    padding: 0 0.9rem;
+  }
+
+  .hint-button__label {
+    display: inline;
   }
 }
 
-.board {
-  display: grid;
+/* Вертикальный экран: поле (квадрат) сверху, панель с заданием и клавиатурой занимает остаток */
+.play {
+  --panel-min: 17rem;
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   width: 100%;
-  aspect-ratio: 1;
+  min-height: 0;
+  max-width: 44rem;
+  margin: 0 auto;
+  container-type: size;
+}
+
+@media (min-width: 480px) {
+  .play {
+    --panel-min: 20rem;
+  }
+}
+
+/* Блок под поле: всегда ширина экрана, высота не больше, чем остаётся после панели */
+.board-wrap {
+  display: grid;
+  flex: none;
+  width: 100%;
+  height: clamp(8rem, min(100cqw, 100cqh - var(--panel-min)), 100cqh);
+  place-items: center;
+  container-type: size;
+}
+
+.panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 0;
+  padding: 0.5rem 0.5rem 0.75rem;
+}
+
+/* Сетка всегда квадратная: сторона равна меньшей из сторон блока */
+.board {
+  --line: oklch(0.72 0.14 70 / 0.5);
+  --frame-color: oklch(0.8 0.1 72);
+  --clue-edge: oklch(0.55 0.13 65);
+  --frame-width: 0px;
+  --frame-padding: 0px;
+  --frame-radius: 0px;
+  --frame-shadow: 0 1px 0 var(--line), 0 -1px 0 var(--line);
+  /* Внутренний радиус рамки: угловые клетки повторяют его */
+  --cell-corner: max(0px, calc(var(--frame-radius) - var(--frame-width)));
+  display: grid;
+  box-sizing: border-box;
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+  padding: var(--frame-padding);
   gap: 1px;
-  padding: 1px;
   overflow: hidden;
-  background: oklch(0.72 0.14 70 / 0.5);
-  border: 2px solid oklch(0.72 0.14 70 / 0.7);
-  border-radius: 1rem;
-  box-shadow:
-    0 6px 0 oklch(0.93 0.05 90),
-    0 24px 40px -24px oklch(0.72 0.14 70 / 0.5);
+  container-type: size;
+  background: var(--line);
+  /* Фон не заходит под рамку, а внутри нет отступа: по углам рамка той же толщины, что и по бокам */
+  background-clip: padding-box;
+  border: var(--frame-width) solid var(--frame-color);
+  border-radius: var(--frame-radius);
+  box-shadow: var(--frame-shadow);
+}
+
+/* Поле уже блока (его ограничила высота): появляется рамка, чтобы края не были «сырыми» */
+@container (min-aspect-ratio: 1001/1000) {
+  .board {
+    --frame-width: 3px;
+    --frame-padding: 0px;
+    --frame-radius: 1rem;
+    --frame-shadow:
+      0 6px 0 oklch(0.93 0.05 90),
+      0 24px 40px -24px oklch(0.72 0.14 70 / 0.5);
+  }
+}
+
+/* Горизонтальный экран: поле слева квадратом в рамке, панель справа */
+@media (orientation: landscape) and (min-width: 560px) {
+  .play {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 1.5rem;
+    max-width: 76rem;
+    padding: 0.75rem 1.5rem 1rem;
+  }
+
+  .board-wrap {
+    flex: 1;
+    width: auto;
+    height: auto;
+    min-width: 0;
+  }
+
+  .board {
+    --frame-width: 3px;
+    --frame-padding: 0px;
+    --frame-radius: 1rem;
+    --frame-shadow:
+      0 6px 0 oklch(0.93 0.05 90),
+      0 24px 40px -24px oklch(0.72 0.14 70 / 0.5);
+  }
+
+  .panel {
+    flex: 0 0 min(30rem, 42%);
+    gap: 0.75rem;
+    padding: 0;
+  }
 }
 
 .board__cell {
@@ -924,7 +1077,8 @@ legend {
   overflow: hidden;
   background: var(--card);
   font-family: var(--font-serif);
-  font-size: 1rem;
+  /* Одна буква, один размер для всех клеток: зависит только от размера поля */
+  font-size: clamp(0.6rem, min(calc(100cqw / var(--n, 9) * 0.55), calc(100cqh / var(--n, 9) * 0.55)), 2.25rem);
   font-weight: 700;
 }
 
@@ -946,14 +1100,20 @@ legend {
   justify-content: center;
   width: 100%;
   min-height: 0;
-  padding: 2px 3px;
+  padding: 1px;
   overflow: hidden;
   font-family: var(--font-sans);
-  font-size: 0.7rem;
+  /* Размер подбирает play/clue-fit.js: одинаковый для всех клеток поля */
+  font-size: var(--clue-font, 0.6rem);
   font-weight: 700;
   line-height: 1.05;
   text-align: center;
-  word-break: break-word;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+}
+
+.board.is-breaking .board__clue {
+  overflow-wrap: anywhere;
 }
 
 /* Состояния клеток (классы ставит play/board-view.js) */
@@ -966,8 +1126,15 @@ legend {
 
 .board__cell--clue {
   cursor: pointer;
+  /* Линия сетки вокруг задания чуть ярче обычной: ложится в зазор между клетками, внутри клетки ничего не отнимает */
+  box-shadow: 0 0 0 0.5px var(--clue-edge);
   transition: background-color 0.15s, box-shadow 0.15s;
 }
+
+.board__cell.corner-tl { border-top-left-radius: var(--cell-corner); }
+.board__cell.corner-tr { border-top-right-radius: var(--cell-corner); }
+.board__cell.corner-bl { border-bottom-left-radius: var(--cell-corner); }
+.board__cell.corner-br { border-bottom-right-radius: var(--cell-corner); }
 
 .board__cell--letter.is-active {
   background: oklch(0.93 0.1 92);
@@ -975,7 +1142,7 @@ legend {
 
 .board__cell--clue.is-active {
   background: oklch(0.78 0.16 80);
-  box-shadow: inset 0 0 0 3px var(--foreground);
+  box-shadow: 0 0 0 0.5px var(--clue-edge), inset 0 0 0 3px var(--foreground);
 }
 
 .board__cell--letter.is-locked {
@@ -1004,7 +1171,7 @@ legend {
 .clue {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.5rem;
 }
 
 .arrow {
@@ -1012,8 +1179,8 @@ legend {
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 3rem;
-  height: 3rem;
+  width: 2.5rem;
+  height: 2.5rem;
   cursor: pointer;
   background: var(--card);
   border: 1px solid var(--border);
@@ -1043,9 +1210,9 @@ legend {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.25rem;
-  min-height: 5rem;
-  padding: 0.75rem 1rem;
+  gap: 0.125rem;
+  min-height: 4.25rem;
+  padding: 0.4rem 0.75rem;
   text-align: center;
   background: oklch(0.96 0.045 95 / 0.6);
   border: 2px solid oklch(0.72 0.14 70 / 0.5);
@@ -1053,7 +1220,7 @@ legend {
 }
 
 .clue__count {
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -1062,9 +1229,9 @@ legend {
 
 .clue__text {
   font-family: var(--font-serif);
-  font-size: 1.125rem;
+  font-size: 1.05rem;
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.25;
   text-wrap: balance;
 }
 
@@ -1090,21 +1257,23 @@ legend {
   min-width: 0;
   max-width: 3.25rem;
   aspect-ratio: 1;
+  padding: 0;
+  cursor: pointer;
   font-family: var(--font-serif);
-  font-size: 1.5rem;
+  font-size: 1.35rem;
   font-weight: 700;
   line-height: 1;
   color: var(--foreground);
   background: #fff;
   border: 2px solid var(--border);
-  border-radius: 0.75rem;
+  border-radius: 0.65rem;
   box-shadow: 0 3px 0 var(--border);
   transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
 }
 
 @media (min-width: 640px) {
   .answer__slot {
-    font-size: 1.875rem;
+    font-size: 1.6rem;
   }
 }
 
@@ -1159,13 +1328,7 @@ legend {
 .keyboard {
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
-}
-
-@media (min-width: 640px) {
-  .keyboard {
-    gap: 0.5rem;
-  }
+  gap: 0.3rem;
 }
 
 .keyboard__row {
@@ -1187,7 +1350,7 @@ legend {
   justify-content: center;
   min-width: 0;
   max-width: 2.75rem;
-  height: 3rem;
+  height: clamp(2.25rem, 5.2dvh, 3.25rem);
   padding: 0;
   cursor: pointer;
   font-family: var(--font-serif);
@@ -1200,11 +1363,9 @@ legend {
   transition: background-color 0.15s, transform 0.1s, box-shadow 0.1s;
 }
 
-@media (min-width: 640px) {
-  .key {
-    height: 3.5rem;
-    font-size: 1.125rem;
-  }
+/* Буквы, которых нет в слове, убираются: оставшиеся клавиши смыкаются по центру */
+.key.is-hidden {
+  display: none;
 }
 
 .key:hover {
@@ -1230,6 +1391,118 @@ legend {
 
 .key {
   touch-action: manipulation;
+}
+
+/* Окно подсказок */
+
+.hints {
+  position: fixed;
+  inset: 0;
+  width: min(24rem, calc(100vw - 2rem));
+  margin: auto;
+  padding: 1.5rem 1.25rem 1.25rem;
+  text-align: center;
+  color: var(--foreground);
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 1.5rem;
+  box-shadow: 0 8px 0 oklch(0.93 0.05 90), 0 30px 60px -30px oklch(0.72 0.14 70 / 0.45);
+}
+
+.hints[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.875rem;
+  height: fit-content;
+}
+
+.hints::backdrop {
+  background: oklch(0.29 0.045 55 / 0.45);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+.hints__close {
+  position: absolute;
+  top: 0.625rem;
+  right: 0.625rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 0.625rem;
+}
+
+.hints__close:hover {
+  background: var(--accent);
+}
+
+.hints__title {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sage);
+}
+
+.hints__clue {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.hints .answer__slot {
+  max-width: 2.5rem;
+  font-size: 1.2rem;
+  border-radius: 0.5rem;
+}
+
+.hints__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.hint-action {
+  height: 3rem;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 800;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 0.875rem;
+  box-shadow: 0 3px 0 var(--border);
+  transition: background-color 0.15s, transform 0.1s, box-shadow 0.1s;
+}
+
+.hint-action:hover:not(:disabled) {
+  background: var(--butter);
+}
+
+.hint-action:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.hint-action:disabled {
+  cursor: default;
+  opacity: 0.45;
+  box-shadow: none;
+}
+
+.hint-action--solve {
+  background: oklch(0.85 0.165 88 / 0.6);
+  border-color: oklch(0.72 0.14 70 / 0.7);
+  box-shadow: 0 3px 0 oklch(0.72 0.14 70 / 0.45);
 }
 
 /* Окно «Сканворд решен!» */

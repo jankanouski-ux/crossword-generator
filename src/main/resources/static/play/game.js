@@ -32,6 +32,8 @@ export class Game {
   #flashMs;
   #letters = new Map();
   #solved = new Set();
+  /** Слова, для которых подсказка убрала с клавиатуры лишние буквы. */
+  #trimmed = new Set();
   #listeners = new Set();
   #flashId = null;
 
@@ -96,6 +98,37 @@ export class Game {
     return this.phase === Phase.PLAYING && this.totalCount - this.solvedCount > 1;
   }
 
+  /** Подсказки доступны, пока идёт ввод (не во время подсветки угаданного слова). */
+  get canUseHints() {
+    return this.#canEdit();
+  }
+
+  get isKeyboardTrimmed() {
+    return this.activeId !== null && this.#trimmed.has(this.activeId);
+  }
+
+  /**
+   * Можно ли сейчас вводить эту букву. После подсказки остаются только буквы,
+   * которых слову ещё не хватает: уже введённые из набора убираются.
+   */
+  isKeyAvailable(char) {
+    if (!this.isKeyboardTrimmed) return true;
+    return (this.#missingLetters().get(normalizeLetter(char)) ?? 0) > 0;
+  }
+
+  /** Сколько раз каждой букве слова ещё не хватает с учётом уже введённых (с повторами). */
+  #missingLetters() {
+    const { answer, cells } = this.activeEntry;
+    const missing = new Map();
+    for (const char of answer) missing.set(char, (missing.get(char) ?? 0) + 1);
+
+    for (const { key } of cells) {
+      const entered = this.#letters.get(key)?.char;
+      if (entered && missing.get(entered) > 0) missing.set(entered, missing.get(entered) - 1);
+    }
+    return missing;
+  }
+
   // ---------- Навигация ----------
 
   step(delta) {
@@ -130,13 +163,13 @@ export class Game {
   // ---------- Ввод ----------
 
   typeLetter(char) {
-    if (!this.#canEdit()) return;
+    if (!this.#canEdit() || !this.isKeyAvailable(char)) return;
 
     const slot = this.activeEntry.cells.find(({ key }) => !this.#letters.has(key));
     if (!slot) return;
 
     this.#letters.set(slot.key, { char: normalizeLetter(char), locked: false });
-    this.#settle(slot.key);
+    this.#settle([slot.key]);
   }
 
   erase() {
@@ -150,6 +183,52 @@ export class Game {
 
     this.#letters.delete(slot.key);
     this.#emit();
+  }
+
+  /** Очищает одну клетку слова по номеру; открытые и угаданные буквы не трогает. */
+  clearSlot(index) {
+    if (!this.#canEdit()) return;
+
+    const cell = this.activeEntry.cells[index];
+    const letter = cell && this.#letters.get(cell.key);
+    if (!letter || letter.locked) return;
+
+    this.#letters.delete(cell.key);
+    this.#emit();
+  }
+
+  // ---------- Подсказки ----------
+
+  /** Открывает первую слева неверную или пустую букву слова; она становится неизменяемой. */
+  revealLetter() {
+    if (!this.#canEdit()) return;
+
+    const entry = this.activeEntry;
+    const index = entry.cells.findIndex(({ key }, i) => this.#letters.get(key)?.char !== entry.answer[i]);
+    if (index === -1) return;
+
+    const { key } = entry.cells[index];
+    this.#letters.set(key, { char: entry.answer[index], locked: true });
+    this.#settle([key]);
+  }
+
+  /** Оставляет на клавиатуре только те буквы слова, которых ещё не хватает. */
+  trimKeyboard() {
+    if (!this.#canEdit()) return;
+
+    this.#trimmed.add(this.activeId);
+    this.#emit();
+  }
+
+  /** Подставляет в слово все верные буквы, и оно сразу считается разгаданным. */
+  revealAnswer() {
+    if (!this.#canEdit()) return;
+
+    const entry = this.activeEntry;
+    entry.cells.forEach(({ key }, i) => {
+      this.#letters.set(key, { char: entry.answer[i], locked: true });
+    });
+    this.#settle(entry.cells.map(({ key }) => key));
   }
 
   // ---------- Внутреннее ----------
@@ -166,11 +245,12 @@ export class Game {
     return entry.cells.every(({ key }, i) => this.#letters.get(key)?.char === entry.answer[i]);
   }
 
-  /** После новой буквы проверяем все слова через клетку, не только активное. */
-  #settle(key) {
+  /** После новых букв проверяем все слова через изменённые клетки, не только активное. */
+  #settle(keys) {
     let activeSolved = false;
+    const touched = new Set(keys.flatMap((key) => this.#puzzle.entriesThrough(key)));
 
-    for (const entry of this.#puzzle.entriesThrough(key)) {
+    for (const entry of touched) {
       if (this.isSolved(entry.id) || !this.#isFull(entry) || !this.#matchesAnswer(entry)) continue;
 
       this.#solved.add(entry.id);
