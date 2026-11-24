@@ -1,5 +1,8 @@
 package com.example.crossword_generator.model;
 
+import java.io.Serial;
+import java.io.Serializable;
+
 /**
  * Одно слово. Задание лежит в клетке (clueRow, clueCol),
  * ответ начинается в клетке (startRow, startCol) и идёт вправо или вниз.
@@ -7,7 +10,10 @@ package com.example.crossword_generator.model;
 public record Entry(String answer, String clue,
                     int clueRow, int clueCol,
                     int startRow, int startCol,
-                    Direction direction) {
+                    Direction direction) implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
 
     private static final String[][] ARROWS = {
             {"↖", "↑", "↗"},

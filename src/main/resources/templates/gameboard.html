@@ -45,6 +45,10 @@
             <span class="menu-item is-disabled">Мои сканворды <em>скоро</em></span>
             <span class="menu-item is-disabled">Как решать <em>скоро</em></span>
             <span class="menu-item is-disabled">Настройки <em>скоро</em></span>
+            <button type="button" class="menu-item menu-item--print" id="print-open" aria-haspopup="dialog">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
+                Печать
+            </button>
         </nav>
     </aside>
 
@@ -148,6 +152,31 @@
         <button type="button" class="hint-action" id="hint-trim">Убрать лишние буквы</button>
         <button type="button" class="hint-action hint-action--solve" id="hint-solve">Показать ответ</button>
     </div>
+</dialog>
+
+<dialog class="print-sheet" id="print-sheet" aria-labelledby="print-title">
+    <button type="button" class="hints__close" id="print-close" aria-label="Закрыть">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <h2 class="print-sheet__title" id="print-title">Печать</h2>
+    <iframe class="print-sheet__preview" id="print-preview" title="Предпросмотр PDF"></iframe>
+    <form class="print-sheet__options" id="print-form">
+        <div class="print-sheet__switch" role="group" aria-label="Ориентация">
+            <label>
+                <input type="radio" name="orientation" value="portrait" checked>
+                <span>Книжная</span>
+            </label>
+            <label>
+                <input type="radio" name="orientation" value="landscape">
+                <span>Альбомная</span>
+            </label>
+        </div>
+        <div class="print-sheet__flags">
+            <label class="print-sheet__check"><input type="checkbox" name="hideLogo"> Убрать логотип</label>
+            <label class="print-sheet__check"><input type="checkbox" name="mono"> Чёрно-белая</label>
+        </div>
+        <a class="print-sheet__download" id="print-download" href="/gameboard/export.pdf?download=true">Скачать PDF</a>
+    </form>
 </dialog>
 
 <dialog class="win" id="win" aria-labelledby="win-title">

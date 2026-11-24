@@ -42,8 +42,20 @@ public class PuzzleService {
 
         List<Entry> result = new ArrayList<>();
         for (Entry e : puzzle.entries()) {
-            result.add(e.withClue(clues.get(e.answer())));
+            result.add(e.withClue(stripTrailingPeriod(clues.get(e.answer()))));
         }
         return new Puzzle(size, result);
+    }
+
+    /** Точка в конце задания не нужна ни на поле, ни на печати. */
+    static String stripTrailingPeriod(String clue) {
+        if (clue == null) {
+            return null;
+        }
+        String text = clue.trim();
+        while (text.endsWith(".")) {
+            text = text.substring(0, text.length() - 1).stripTrailing();
+        }
+        return text;
     }
 }

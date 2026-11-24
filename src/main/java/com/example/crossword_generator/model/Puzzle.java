@@ -1,8 +1,13 @@
 package com.example.crossword_generator.model;
 
+import java.io.Serial;
+import java.io.Serializable;
 import java.util.List;
 
-public record Puzzle(int size, List<Entry> entries) {
+public record Puzzle(int size, List<Entry> entries) implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
 
     public Cell[][] buildGrid() {
         Cell[][] grid = new Cell[size][size];

@@ -5,6 +5,7 @@ import { HintsDialog } from './hints.js';
 import { bindInput } from './input.js';
 import { KeyboardView } from './keyboard-view.js';
 import { PanelView } from './panel-view.js';
+import { PrintDialog } from './print.js';
 import { Puzzle } from './puzzle.js';
 
 const byId = (id) => document.getElementById(id);
@@ -29,6 +30,15 @@ const panel = new PanelView(
   (index) => game.clearSlot(index),
 );
 const keyboard = new KeyboardView(keyboardEl);
+new PrintDialog({
+  dialog: byId('print-sheet'),
+  openButton: byId('print-open'),
+  closeButton: byId('print-close'),
+  form: byId('print-form'),
+  preview: byId('print-preview'),
+  download: byId('print-download'),
+});
+
 const hints = new HintsDialog(game, {
   dialog: byId('hints'),
   openButton: byId('hints-open'),
