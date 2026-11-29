@@ -3,10 +3,6 @@ package com.example.crossword_generator.model;
 import java.io.Serial;
 import java.io.Serializable;
 
-/**
- * Одно слово. Задание лежит в клетке (clueRow, clueCol),
- * ответ начинается в клетке (startRow, startCol) и идёт вправо или вниз.
- */
 public record Entry(String answer, String clue,
                     int clueRow, int clueCol,
                     int startRow, int startCol,
@@ -25,7 +21,6 @@ public record Entry(String answer, String clue,
         return new Entry(answer, newClue, clueRow, clueCol, startRow, startCol, direction);
     }
 
-    /** Первая стрелка: где начинается слово. Вторая (если нужна): куда оно идёт. */
     public String arrow() {
         String where = ARROWS[Integer.signum(startRow - clueRow) + 1]
                 [Integer.signum(startCol - clueCol) + 1];

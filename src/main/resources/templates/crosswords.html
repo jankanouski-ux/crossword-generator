@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Мои сканворды</title>
+</head>
+<body>
+<h1>Мои сканворды</h1>
+<p th:if="${crosswords == null}">Сначала войдите. <a href="/login">Войти</a></p>
+<p th:if="${crosswords != null and crosswords.isEmpty()}">Пока нет сканвордов.</p>
+<ul th:if="${crosswords != null and !crosswords.isEmpty()}">
+    <li th:each="item : ${crosswords}">
+        <span th:text="${item.difficulty + ' ' + item.size + '×' + item.size}"></span>
+        <a th:href="@{/crosswords/{id}(id=${item.id})}">Продолжить</a>
+        <form th:action="@{/crosswords/{id}/clear(id=${item.id})}" method="post">
+            <button type="submit">Очистить</button>
+        </form>
+        <a th:href="@{/crosswords/{id}/export.pdf(id=${item.id})}">Распечатать</a>
+        <form th:action="@{/crosswords/{id}/delete(id=${item.id})}" method="post">
+            <button type="submit">Удалить</button>
+        </form>
+    </li>
+</ul>
+<p><a href="/">На главную</a></p>
+</body>
+</html>

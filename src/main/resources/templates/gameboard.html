@@ -42,7 +42,7 @@
         <nav class="drawer__nav" aria-label="Основное меню">
             <a class="menu-item" href="/">Новый сканворд</a>
             <span class="menu-item is-active" aria-current="page">Текущий сканворд</span>
-            <span class="menu-item is-disabled">Мои сканворды <em>скоро</em></span>
+            <a class="menu-item" href="/crosswords">Мои сканворды</a>
             <span class="menu-item is-disabled">Как решать <em>скоро</em></span>
             <span class="menu-item is-disabled">Настройки <em>скоро</em></span>
             <button type="button" class="menu-item menu-item--print" id="print-open" aria-haspopup="dialog">
@@ -56,6 +56,8 @@
 
         <div class="board-wrap">
         <div class="board" id="board" role="grid" aria-label="Игровое поле"
+             th:data-crossword-id="${crosswordId}"
+             th:data-progress="${progress}"
              th:style="'--n: ' + ${puzzle.size} + ';
                 grid-template-columns: repeat(' + ${puzzle.size} + ', minmax(0, 1fr));
                 grid-template-rows: repeat(' + ${puzzle.size} + ', minmax(0, 1fr))'">

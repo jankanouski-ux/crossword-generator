@@ -46,6 +46,34 @@ export class Game {
     this.activeId = puzzle.entries[0]?.id ?? null;
   }
 
+  /** Буквы, уже введённые в этом сканворде: «строка,столбец,БУКВА;...». */
+  restore(text) {
+    if (!text) return;
+    for (const part of text.split(';')) {
+      const [row, col, char] = part.split(',');
+      if (!char) continue;
+      const key = cellKey(Number(row), Number(col));
+      this.#letters.set(key, { char: normalizeLetter(char), locked: false });
+    }
+    for (const entry of this.#puzzle.entries) {
+      if (!this.#isFull(entry) || !this.#matchesAnswer(entry)) continue;
+      this.#solved.add(entry.id);
+      for (const cell of entry.cells) this.#letters.get(cell.key).locked = true;
+    }
+    if (this.solvedCount === this.totalCount && this.totalCount > 0) {
+      this.phase = Phase.COMPLETE;
+    } else {
+      const next = this.#puzzle.entries.find((entry) => !this.isSolved(entry.id));
+      if (next) this.activeId = next.id;
+    }
+    this.#emit();
+  }
+
+  /** То, что сейчас стоит в клетках, в том же виде, в каком это лежит в базе. */
+  filledText() {
+    return [...this.#letters].map(([key, letter]) => `${key},${letter.char}`).join(';');
+  }
+
   subscribe(listener) {
     this.#listeners.add(listener);
     return () => this.#listeners.delete(listener);

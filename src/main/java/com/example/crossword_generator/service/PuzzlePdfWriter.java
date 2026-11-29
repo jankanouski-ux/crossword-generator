@@ -23,22 +23,15 @@ import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Печатная сетка без ответов: белые клетки под буквы, задания и стрелки.
- * Геометрия стрелки совпадает с play/arrow.js.
- */
 @Component
 public class PuzzlePdfWriter {
 
     private static final Color CLUE = new Color(242, 196, 66);
-    /** Та же медовая линия, что у поля на экране, но сплошная: тонкий зазор между заливками в PDF пропадает. */
     private static final Color LINE = new Color(176, 112, 36);
     private static final Color INK = new Color(74, 52, 36);
     private static final Color HONEY = new Color(184, 122, 32);
     private static final Color BLACK = new Color(20, 20, 20);
     private static final Color WHITE = new Color(255, 255, 255);
-
-    /** Буквы и номера как в шапке: «1С К 2А Н В 3О Р 4Д Ы», «В» залита акцентом. */
     private static final String LOGO = "СКАНВОРДЫ";
     private static final int[] LOGO_NUM = {1, 0, 2, 0, 0, 3, 0, 4, 0};
     private static final float[] LOGO_TILT = {-5, 3, -2, 5, -3, 2, -5, 4, -2};
@@ -54,12 +47,8 @@ public class PuzzlePdfWriter {
     private static final double DIAGONAL_RUN_FORWARD = 0.3;
     private static final double DIAGONAL_RUN_BACK = 0.2;
 
-    /**
-     * Нижняя граница как в play/clue-fit.js. Верхняя на экране — 15px,
-     * на листе клетка меньше, поэтому потолок задаётся долей клетки.
-     */
+
     private static final float CLUE_MIN = 3f;
-    /** Плотнее, чем 1.05 на экране: на листе так влезает более крупный кегль. */
     private static final float CLUE_LEADING = 1.0f;
 
     private final BaseFont font;
@@ -74,11 +63,6 @@ public class PuzzlePdfWriter {
         return write(puzzle, false, true, false);
     }
 
-    /**
-     * @param landscape книжная, если false
-     * @param logo      строка клеток «СКАНВОРДЫ» над сеткой
-     * @param mono      чёрно-белая печать
-     */
     public byte[] write(Puzzle puzzle, boolean landscape, boolean logo, boolean mono) {
         Cell[][] grid = puzzle.buildGrid();
         int size = puzzle.size();
@@ -153,8 +137,7 @@ public class PuzzlePdfWriter {
                     clues.add(entry.clue());
                 }
             }
-            // Один размер на всю сетку, как --clue-font. Длинное слово переносится
-            // с дефисом (hyphens: auto на поле), а не уменьшает кегль всей сетки.
+
             float clueMax = Math.min(cell * 0.34f, 18f);
             boolean breakWords = !cluesFit(clues, CLUE_MIN, textBox, textBox, false);
             float clueSize = clueFontSize(clues, textBox, textBox, breakWords, clueMax);
@@ -275,7 +258,6 @@ public class PuzzlePdfWriter {
         cb.restoreState();
     }
 
-    /** Перенос влезает в клетку: по словам, длинное слово — с дефисом. */
     private boolean clueFits(String text, float fontSize, float width, float height, boolean breakWords) {
         List<String> lines = breakWords
                 ? wrapAnywhere(text, fontSize, width)
@@ -288,7 +270,6 @@ public class PuzzlePdfWriter {
         return lines.size() * fontSize * CLUE_LEADING <= height;
     }
 
-    /** Запасной режим игрового поля: слово режется, только если иначе не влезает ни один общий размер. */
     private List<String> wrapAnywhere(String text, float fontSize, float width) {
         List<String> lines = new ArrayList<>();
         StringBuilder line = new StringBuilder();
@@ -339,7 +320,6 @@ public class PuzzlePdfWriter {
         return lines;
     }
 
-    /** Как hyphens: auto: целое слово, если влезает, иначе дефис и не меньше трёх букв с каждой стороны. */
     private List<String> hyphenate(String word, float fontSize, float width) {
         if (clueFont.getWidthPoint(word, fontSize) <= width) {
             return List.of(word);
@@ -461,7 +441,6 @@ public class PuzzlePdfWriter {
         }
     }
 
-    /** Цвета одной страницы. Отдельный файл не нужен: палитра живёт только внутри печати. */
     private record Palette(Color paper, Color letter, Color empty, Color clue, Color accent,
                            Color line, Color ink, Color number) {
         static final Palette COLOR = new Palette(WHITE, WHITE, WHITE, CLUE, CLUE, LINE, INK, HONEY);

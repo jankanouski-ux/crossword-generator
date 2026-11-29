@@ -2,9 +2,12 @@ package com.example.crossword_generator.controller;
 
 import com.example.crossword_generator.generator.TemplateGenerator;
 import com.example.crossword_generator.model.Difficulty;
+import com.example.crossword_generator.model.Crossword;
 import com.example.crossword_generator.model.Puzzle;
+import com.example.crossword_generator.service.CrosswordService;
 import com.example.crossword_generator.service.PuzzlePdfWriter;
 import com.example.crossword_generator.service.PuzzleService;
+import com.example.crossword_generator.service.UserService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -26,14 +29,20 @@ public class HomeController {
 
     private final PuzzleService puzzleService;
     private final PuzzlePdfWriter puzzlePdfWriter;
+    private final CrosswordService crosswords;
+    private final UserService users;
 
-    public HomeController(PuzzleService puzzleService, PuzzlePdfWriter puzzlePdfWriter) {
+    public HomeController(PuzzleService puzzleService, PuzzlePdfWriter puzzlePdfWriter,
+                          CrosswordService crosswords, UserService users) {
         this.puzzleService = puzzleService;
         this.puzzlePdfWriter = puzzlePdfWriter;
+        this.crosswords = crosswords;
+        this.users = users;
     }
 
     @GetMapping("/")
-    public String index() {
+    public String index(HttpSession session, Model model) {
+        model.addAttribute("loginName", loginName(session));
         return "index";
     }
 
@@ -46,7 +55,24 @@ public class HomeController {
         session.setAttribute(CURRENT_PUZZLE, puzzle);
         model.addAttribute("puzzle", puzzle);
         model.addAttribute("grid", puzzle.buildGrid());
+        Object userId = session.getAttribute(AccountController.CURRENT_USER);
+        if (userId instanceof Long id) {
+            Crossword saved = crosswords.save(id, difficulty, puzzle);
+            session.setAttribute(CrosswordController.CURRENT_CROSSWORD, saved.getId());
+            model.addAttribute("crosswordId", saved.getId());
+        } else {
+            session.removeAttribute(CrosswordController.CURRENT_CROSSWORD);
+        }
         return "gameboard";
+    }
+
+    private String loginName(HttpSession session) {
+        Object id = session.getAttribute(AccountController.CURRENT_USER);
+        if (!(id instanceof Long userId)) {
+            return null;
+        }
+        var user = users.findById(userId);
+        return user == null ? null : user.getLogin();
     }
 
     @GetMapping("/gameboard/export.pdf")

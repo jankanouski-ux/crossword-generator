@@ -42,7 +42,8 @@
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         </label>
         <h1 class="title" aria-label="Сканворды"><span class="cells" aria-hidden="true"><span class="cell" style="--tilt:-5deg;--lift:0px"><span class="cell__num">1</span>С</span><span class="cell" style="--tilt:3deg;--lift:1px">К</span><span class="cell" style="--tilt:-2deg;--lift:-1px"><span class="cell__num">2</span>А</span><span class="cell" style="--tilt:5deg;--lift:1px">Н</span><span class="cell cell--accent" style="--tilt:-3deg;--lift:0px">В</span><span class="cell" style="--tilt:2deg;--lift:-1px"><span class="cell__num">3</span>О</span><span class="cell" style="--tilt:-5deg;--lift:1px">Р</span><span class="cell" style="--tilt:4deg;--lift:0px"><span class="cell__num">4</span>Д</span><span class="cell" style="--tilt:-2deg;--lift:-1px">Ы</span></span></h1>
-        <span aria-hidden="true"></span>
+        <a th:href="${loginName} == null ? '/login' : '/crosswords'"
+           th:text="${loginName} == null ? 'Войти' : ${loginName}">Войти</a>
       </div>
     </header>
 
@@ -57,7 +58,7 @@
       </div>
       <nav class="drawer__nav" aria-label="Основное меню">
         <a class="menu-item is-active" href="#" aria-current="page">Новый сканворд</a>
-        <span class="menu-item is-disabled">Мои сканворды <em>скоро</em></span>
+        <a class="menu-item" href="/crosswords">Мои сканворды</a>
         <span class="menu-item is-disabled">Как решать <em>скоро</em></span>
         <span class="menu-item is-disabled">Настройки <em>скоро</em></span>
       </nav>

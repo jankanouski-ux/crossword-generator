@@ -16,6 +16,22 @@ const keyboardEl = document.querySelector('.keyboard');
 
 const puzzle = Puzzle.fromBoard(boardEl);
 const game = new Game(puzzle);
+if (boardEl.dataset.progress) game.restore(boardEl.dataset.progress);
+
+const crosswordId = boardEl.dataset.crosswordId;
+if (crosswordId) {
+  let timer = 0;
+  game.subscribe(() => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      fetch(`/crosswords/${crosswordId}/progress`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: game.filledText(),
+      });
+    }, 400);
+  });
+}
 
 const board = new BoardView(boardEl, puzzle, (row, col) => game.selectCell(row, col));
 const panel = new PanelView(
