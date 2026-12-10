@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<body>
+<footer class="account-foot" th:fragment="foot" th:if="${loginName != null}">
+    <form method="post" action="/logout">
+        <button class="act act--quiet" type="submit">Выйти из аккаунта</button>
+    </form>
+</footer>
+</body>
+</html>

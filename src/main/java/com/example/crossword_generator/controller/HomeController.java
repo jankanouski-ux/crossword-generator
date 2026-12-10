@@ -8,6 +8,7 @@ import com.example.crossword_generator.service.CrosswordService;
 import com.example.crossword_generator.service.PuzzlePdfWriter;
 import com.example.crossword_generator.service.PuzzleService;
 import com.example.crossword_generator.service.UserService;
+import com.example.crossword_generator.service.WordDictionary;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -31,13 +32,21 @@ public class HomeController {
     private final PuzzlePdfWriter puzzlePdfWriter;
     private final CrosswordService crosswords;
     private final UserService users;
+    private final WordDictionary dictionary;
 
     public HomeController(PuzzleService puzzleService, PuzzlePdfWriter puzzlePdfWriter,
-                          CrosswordService crosswords, UserService users) {
+                          CrosswordService crosswords, UserService users, WordDictionary dictionary) {
         this.puzzleService = puzzleService;
         this.puzzlePdfWriter = puzzlePdfWriter;
         this.crosswords = crosswords;
         this.users = users;
+        this.dictionary = dictionary;
+    }
+
+    @GetMapping("/words")
+    @ResponseBody
+    public WordDictionary.MaskHits words(@RequestParam(defaultValue = "") String mask) {
+        return dictionary.findByMask(mask);
     }
 
     @GetMapping("/")
@@ -63,6 +72,7 @@ public class HomeController {
         } else {
             session.removeAttribute(CrosswordController.CURRENT_CROSSWORD);
         }
+        model.addAttribute("loginName", loginName(session));
         return "gameboard";
     }
 

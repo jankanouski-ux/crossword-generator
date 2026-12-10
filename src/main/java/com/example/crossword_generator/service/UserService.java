@@ -13,15 +13,21 @@ public class UserService {
     public UserService(UserRepository users) {
         this.users = users;
     }
-    public void register(String login, String password){
+    public User register(String login, String password, String passwordAgain) {
         String normalizedLogin = login.trim();
-        if (users.findByLogin(normalizedLogin).isPresent()){
+        if (password == null || password.length() < 6) {
+            throw new IllegalArgumentException("Пароль короче 6 символов");
+        }
+        if (!password.equals(passwordAgain)) {
+            throw new IllegalArgumentException("Пароли не совпадают");
+        }
+        if (users.findByLogin(normalizedLogin).isPresent()) {
             throw new IllegalArgumentException("Логин занят");
         }
         User user = new User();
         user.setLogin(normalizedLogin);
         user.setPassword(encoder.encode(password));
-        users.save(user);
+        return users.save(user);
     }
     public User login(String login, String password) {
         User user = users.findByLogin(login.trim())

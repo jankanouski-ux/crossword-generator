@@ -12,40 +12,42 @@ import org.springframework.web.bind.annotation.RequestParam;
 @Controller
 public class AccountController {
 
+    static final String CURRENT_USER = "currentUser";
+
     private final UserService users;
 
     public AccountController(UserService users) {
         this.users = users;
     }
 
+    @GetMapping("/login")
+    public String loginForm(HttpSession session, Model model) {
+        remember(session, model);
+        return "login";
+    }
+
+    @GetMapping("/register")
+    public String registerForm(HttpSession session, Model model) {
+        remember(session, model);
+        return "register";
+    }
+
     @PostMapping("/register")
     public String register(@RequestParam String login,
                            @RequestParam String password,
+                           @RequestParam String passwordAgain,
+                           HttpSession session,
                            Model model) {
         try {
-            users.register(login, password);
+            User user = users.register(login, password, passwordAgain);
+            session.setAttribute(CURRENT_USER, user.getId());
         } catch (IllegalArgumentException e) {
             model.addAttribute("error", e.getMessage());
-            return "personalPage";
+            model.addAttribute("login", login);
+            remember(session, model);
+            return "register";
         }
-        return "redirect:/register?ok";
-    }
-
-    static final String CURRENT_USER = "currentUser";
-
-    @GetMapping({"/register", "/login"})
-    public String form(@RequestParam(required = false) String ok,
-                       HttpSession session,
-                       Model model) {
-        model.addAttribute("ok", ok != null);
-        Object id = session.getAttribute(CURRENT_USER);
-        if (id instanceof Long userId) {
-            User user = users.findById(userId);
-            if (user != null) {
-                model.addAttribute("loginName", user.getLogin());
-            }
-        }
-        return "personalPage";
+        return "redirect:/";
     }
 
     @PostMapping("/login")
@@ -58,8 +60,26 @@ public class AccountController {
             session.setAttribute(CURRENT_USER, user.getId());
         } catch (IllegalArgumentException e) {
             model.addAttribute("error", e.getMessage());
-            return "personalPage";
+            model.addAttribute("login", login);
+            remember(session, model);
+            return "login";
         }
-        return "redirect:/register";
+        return "redirect:/";
+    }
+
+    @PostMapping("/logout")
+    public String logout(HttpSession session) {
+        session.removeAttribute(CURRENT_USER);
+        return "redirect:/";
+    }
+
+    private void remember(HttpSession session, Model model) {
+        Object id = session.getAttribute(CURRENT_USER);
+        if (id instanceof Long userId) {
+            User user = users.findById(userId);
+            if (user != null) {
+                model.addAttribute("loginName", user.getLogin());
+            }
+        }
     }
 }

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="box" class="mask">
+    <label class="mask__label">Поиск по маске
+        <input class="mask__input" id="mask-query" placeholder="м_р" autocomplete="off" maxlength="15">
+    </label>
+    <p class="mask__hint">_ — одна буква, * — любое количество</p>
+    <div class="mask__frame">
+        <ul class="mask__list" id="mask-list"></ul>
+    </div>
+    <div th:replace="~{fragments/logout :: foot}"></div>
+    <script src="/mask.js"></script>
+</div>
+</body>
+</html>

@@ -1,26 +1,93 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Мои сканворды</title>
+    <meta name="theme-color" content="#fffbea">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<h1>Мои сканворды</h1>
-<p th:if="${crosswords == null}">Сначала войдите. <a href="/login">Войти</a></p>
-<p th:if="${crosswords != null and crosswords.isEmpty()}">Пока нет сканвордов.</p>
-<ul th:if="${crosswords != null and !crosswords.isEmpty()}">
-    <li th:each="item : ${crosswords}">
-        <span th:text="${item.difficulty + ' ' + item.size + '×' + item.size}"></span>
-        <a th:href="@{/crosswords/{id}(id=${item.id})}">Продолжить</a>
-        <form th:action="@{/crosswords/{id}/clear(id=${item.id})}" method="post">
-            <button type="submit">Очистить</button>
-        </form>
-        <a th:href="@{/crosswords/{id}/export.pdf(id=${item.id})}">Распечатать</a>
-        <form th:action="@{/crosswords/{id}/delete(id=${item.id})}" method="post">
-            <button type="submit">Удалить</button>
-        </form>
-    </li>
-</ul>
-<p><a href="/">На главную</a></p>
+<input type="checkbox" id="menu-toggle" class="sr-only">
+
+<div class="page">
+    <div class="gingham" aria-hidden="true"></div>
+
+    <header class="site-header">
+        <div class="site-header__row">
+            <label for="menu-toggle" class="icon-button" aria-label="Открыть меню" role="button" tabindex="0">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </label>
+            <a class="title" href="/" aria-label="Сканворды"><span class="cells" aria-hidden="true"><span class="cell" style="--tilt:-5deg;--lift:0px"><span class="cell__num">1</span>С</span><span class="cell" style="--tilt:3deg;--lift:1px">К</span><span class="cell" style="--tilt:-2deg;--lift:-1px"><span class="cell__num">2</span>А</span><span class="cell" style="--tilt:5deg;--lift:1px">Н</span><span class="cell cell--accent" style="--tilt:-3deg;--lift:0px">В</span><span class="cell" style="--tilt:2deg;--lift:-1px"><span class="cell__num">3</span>О</span><span class="cell" style="--tilt:-5deg;--lift:1px">Р</span><span class="cell" style="--tilt:4deg;--lift:0px"><span class="cell__num">4</span>Д</span><span class="cell" style="--tilt:-2deg;--lift:-1px">Ы</span></span></a>
+            <a class="account-link" th:href="${loginName} == null ? '/login' : '/crosswords'"
+               th:text="${loginName} == null ? 'Войти' : ${loginName}">Войти</a>
+        </div>
+    </header>
+
+    <label for="menu-toggle" class="drawer-overlay" aria-hidden="true"></label>
+    <aside class="drawer" aria-label="Меню">
+        <div class="drawer__head">
+            <span class="cells cells--small" aria-hidden="true"><span class="cell" style="--tilt:-5deg;--lift:0px"><span class="cell__num">1</span>С</span><span class="cell" style="--tilt:3deg;--lift:1px">К</span><span class="cell" style="--tilt:-2deg;--lift:-1px"><span class="cell__num">2</span>А</span><span class="cell" style="--tilt:5deg;--lift:1px">Н</span><span class="cell cell--accent" style="--tilt:-3deg;--lift:0px">В</span><span class="cell" style="--tilt:2deg;--lift:-1px"><span class="cell__num">3</span>О</span><span class="cell" style="--tilt:-5deg;--lift:1px">Р</span><span class="cell" style="--tilt:4deg;--lift:0px"><span class="cell__num">4</span>Д</span><span class="cell" style="--tilt:-2deg;--lift:-1px">Ы</span></span>
+            <p>Генератор сканвордов</p>
+            <label for="menu-toggle" class="drawer__close" aria-label="Закрыть меню" role="button" tabindex="0">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </label>
+        </div>
+        <nav class="drawer__nav" aria-label="Основное меню">
+            <a class="menu-item" href="/">Новый сканворд</a>
+            <a class="menu-item is-active" href="/crosswords" aria-current="page">Мои сканворды</a>
+        </nav>
+        <div th:replace="~{fragments/mask :: box}"></div>
+    </aside>
+
+    <main class="main">
+        <section class="hero">
+            <h2>Мои <span class="mark">сканворды</span></h2>
+        </section>
+
+        <section class="card empty-card" th:if="${crosswords == null}">
+            <div class="card__stripe" aria-hidden="true"></div>
+            <p>Список открывается после входа. Без аккаунта сканворд не сохранится.</p>
+            <a class="auth-submit" href="/login">Войти</a>
+        </section>
+
+        <section class="card empty-card" th:if="${crosswords != null and crosswords.isEmpty()}">
+            <div class="card__stripe" aria-hidden="true"></div>
+            <p>Пока пусто. Составьте сетку на главной — она появится здесь.</p>
+            <a class="auth-submit" href="/">Новый сканворд</a>
+        </section>
+
+        <ul class="saved-list" th:if="${crosswords != null and !crosswords.isEmpty()}">
+            <li class="saved" th:each="item : ${crosswords}">
+                <span class="cells cells--small" aria-hidden="true">
+                    <span class="cell cell--accent" style="--tilt:-4deg;--lift:0px" th:text="${item.size}">9</span>
+                </span>
+                <div>
+                    <h2 class="saved__title" th:switch="${item.difficulty.name()}">
+                        <th:block th:case="'EASY'">Лёгкая</th:block>
+                        <th:block th:case="'MEDIUM'">Средняя</th:block>
+                        <th:block th:case="'HARD'">Сложная</th:block>
+                    </h2>
+                    <p class="saved__meta" th:text="${item.size + '×' + item.size}">9×9</p>
+                </div>
+                <div class="saved__actions">
+                    <a class="act act--primary" th:href="@{/crosswords/{id}(id=${item.id})}">Продолжить</a>
+                    <a class="act" th:href="@{/crosswords/{id}/export.pdf(id=${item.id})}">Распечатать</a>
+                    <form class="act-form" th:action="@{/crosswords/{id}/clear(id=${item.id})}" method="post"
+                          onsubmit="return confirm('Очистить введённые буквы?')">
+                        <button class="act act--quiet" type="submit">Очистить</button>
+                    </form>
+                    <form class="act-form" th:action="@{/crosswords/{id}/delete(id=${item.id})}" method="post"
+                          onsubmit="return confirm('Удалить этот сканворд?')">
+                        <button class="act act--danger" type="submit">Удалить</button>
+                    </form>
+                </div>
+            </li>
+        </ul>
+    </main>
+</div>
 </body>
 </html>

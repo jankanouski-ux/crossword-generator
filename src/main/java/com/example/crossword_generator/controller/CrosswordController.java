@@ -4,6 +4,7 @@ import com.example.crossword_generator.model.Crossword;
 import com.example.crossword_generator.model.Puzzle;
 import com.example.crossword_generator.service.CrosswordService;
 import com.example.crossword_generator.service.PuzzlePdfWriter;
+import com.example.crossword_generator.service.UserService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -26,14 +27,17 @@ public class CrosswordController {
 
     private final CrosswordService crosswords;
     private final PuzzlePdfWriter puzzlePdfWriter;
+    private final UserService users;
 
-    public CrosswordController(CrosswordService crosswords, PuzzlePdfWriter puzzlePdfWriter) {
+    public CrosswordController(CrosswordService crosswords, PuzzlePdfWriter puzzlePdfWriter, UserService users) {
         this.crosswords = crosswords;
         this.puzzlePdfWriter = puzzlePdfWriter;
+        this.users = users;
     }
 
     @GetMapping("/crosswords")
     public String list(HttpSession session, Model model) {
+        model.addAttribute("loginName", loginName(session));
         Long userId = userId(session);
         if (userId == null) {
             return "crosswords";
@@ -55,6 +59,7 @@ public class CrosswordController {
         model.addAttribute("grid", puzzle.buildGrid());
         model.addAttribute("crosswordId", crossword.getId());
         model.addAttribute("progress", crossword.getProgress());
+        model.addAttribute("loginName", loginName(session));
         return "gameboard";
     }
 
@@ -116,5 +121,14 @@ public class CrosswordController {
     private static Long userId(HttpSession session) {
         Object id = session.getAttribute(AccountController.CURRENT_USER);
         return id instanceof Long userId ? userId : null;
+    }
+
+    private String loginName(HttpSession session) {
+        Long userId = userId(session);
+        if (userId == null) {
+            return null;
+        }
+        var user = users.findById(userId);
+        return user == null ? null : user.getLogin();
     }
 }

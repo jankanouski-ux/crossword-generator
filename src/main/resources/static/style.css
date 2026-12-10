@@ -196,6 +196,11 @@ button {
   font-size: inherit;
 }
 
+a.title {
+  color: inherit;
+  text-decoration: none;
+}
+
 .cells {
   --cell: clamp(1.45rem, 6.2vw, 2.6rem);
   display: flex;
@@ -277,6 +282,7 @@ button {
   z-index: 60;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
   width: min(20rem, 85vw);
   background: var(--background);
   border-right: 1px solid var(--border);
@@ -336,6 +342,103 @@ button {
   padding: 0.75rem;
 }
 
+.mask {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-height: 0;
+  padding: 0 0.75rem 0.75rem;
+}
+
+.mask__label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.mask__input {
+  height: 2.5rem;
+  padding: 0 0.75rem;
+  border: 2px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--card);
+  color: var(--foreground);
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.mask__input:focus {
+  outline: none;
+  border-color: var(--honey);
+  background: var(--butter);
+}
+
+.mask__hint {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.mask__frame {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 8rem;
+  padding: 0.35rem 0.15rem 0.35rem 0.35rem;
+  overflow: hidden;
+  border: 2px solid var(--border);
+  border-radius: 0.85rem;
+  background: var(--card);
+}
+
+.mask__list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: scroll;
+  list-style: none;
+  scrollbar-color: var(--border) transparent;
+  scrollbar-width: thin;
+}
+
+.mask__list::-webkit-scrollbar {
+  width: 10px;
+}
+
+.mask__list::-webkit-scrollbar-track {
+  margin: 0.35rem 0;
+  background: transparent;
+}
+
+.mask__list::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: var(--border);
+  background-clip: padding-box;
+}
+
+.mask__word,
+.mask__empty {
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.5rem;
+  font-weight: 800;
+}
+
+.mask__word {
+  letter-spacing: 0.06em;
+}
+
+.mask__empty {
+  color: var(--muted-foreground);
+  font-size: 0.85rem;
+}
+
 .menu-item {
   display: flex;
   align-items: center;
@@ -346,6 +449,11 @@ button {
   font-weight: 700;
   color: var(--muted-foreground);
   text-decoration: none;
+}
+
+a.menu-item:hover:not(.is-active) {
+  background: var(--accent);
+  color: var(--foreground);
 }
 
 .menu-item.is-active {
@@ -1730,4 +1838,321 @@ legend {
   .win[open] .win__medal {
     animation: medal-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
   }
+}
+
+/* ---------- Вход в шапке ---------- */
+
+.account-link {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  max-width: 9rem;
+  height: 2.75rem;
+  padding: 0 0.9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--foreground);
+  background: var(--primary);
+  border: 1px solid oklch(0.72 0.14 70 / 0.7);
+  border-radius: 0.75rem;
+  box-shadow: 0 2px 0 oklch(0.72 0.14 70 / 0.6);
+  transition: filter 0.15s, transform 0.1s, box-shadow 0.1s;
+}
+
+.account-link:hover {
+  filter: brightness(1.05);
+}
+
+.account-link:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+/* ---------- Вход, регистрация, список ---------- */
+
+.auth-grid {
+  display: grid;
+  gap: 1rem;
+  max-width: 26rem;
+  margin-inline: auto;
+}
+
+.auth-card .card__body {
+  gap: 1.25rem;
+}
+
+.auth-card legend {
+  margin-bottom: 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.field input {
+  height: 3rem;
+  padding: 0 1rem;
+  border: 2px solid var(--border);
+  border-radius: 0.85rem;
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+  font-weight: 600;
+}
+
+.field input:hover {
+  border-color: oklch(0.72 0.14 70 / 0.55);
+}
+
+.field input:focus {
+  outline: none;
+  border-color: var(--honey);
+  background: var(--butter);
+}
+
+.auth-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 3rem;
+  margin-top: 0.25rem;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--foreground);
+  background: var(--primary);
+  border: 1px solid oklch(0.72 0.14 70 / 0.7);
+  border-radius: 0.85rem;
+  box-shadow: 0 2px 0 oklch(0.72 0.14 70 / 0.55);
+  transition: filter 0.15s, transform 0.1s, box-shadow 0.1s;
+}
+
+.auth-submit:hover {
+  filter: brightness(1.05);
+}
+
+.auth-submit:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+.auth-switch {
+  margin: 0;
+  text-align: center;
+  color: var(--muted-foreground);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.auth-switch a {
+  color: var(--foreground);
+  font-weight: 800;
+}
+
+.account-foot {
+  display: flex;
+  justify-content: center;
+  margin-top: 2.5rem;
+}
+
+.mask .account-foot {
+  margin-top: 0.15rem;
+  padding: 0;
+}
+
+.mask .account-foot form,
+.mask .account-foot .act {
+  width: 100%;
+  min-width: 0;
+}
+
+.account-foot .act {
+  min-width: 12rem;
+}
+
+.note {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.85rem;
+  background: oklch(0.94 0.04 27 / 0.28);
+  color: var(--danger);
+  font-weight: 800;
+  text-align: center;
+}
+
+.note--ok {
+  background: oklch(0.94 0.06 150 / 0.4);
+  color: var(--success);
+}
+
+.who {
+  display: flex;
+  justify-content: center;
+  margin: -0.5rem 0 1.25rem;
+  font-weight: 800;
+}
+
+.who span {
+  padding: 0.15rem 0.35rem;
+  background: linear-gradient(transparent 58%, var(--primary) 58%, var(--primary) 92%, transparent 92%);
+}
+
+.saved-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.saved {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.85rem 1rem;
+  align-items: center;
+  padding: 1rem;
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 1.25rem;
+  box-shadow: 0 4px 0 oklch(0.93 0.05 90);
+}
+
+.saved__title {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.saved__meta {
+  color: var(--muted-foreground);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.saved__actions {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.saved__actions .act,
+.saved__actions .act-form {
+  width: 100%;
+}
+
+.saved__actions .act {
+  white-space: nowrap;
+}
+
+@media (min-width: 720px) {
+  .saved {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .saved__actions {
+    grid-column: auto;
+    grid-template-columns: repeat(4, auto);
+  }
+
+  .saved__actions .act,
+  .saved__actions .act-form {
+    width: auto;
+  }
+}
+
+.act {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.5rem;
+  padding: 0 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--card);
+  box-shadow: 0 2px 0 var(--border);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s, transform 0.1s, box-shadow 0.1s, filter 0.15s;
+}
+
+.act:hover {
+  background: var(--butter);
+}
+
+.act:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+.act--primary {
+  background: var(--primary);
+  border-color: oklch(0.72 0.14 70 / 0.7);
+  box-shadow: 0 2px 0 oklch(0.72 0.14 70 / 0.55);
+}
+
+.act--primary:hover {
+  background: var(--primary);
+  filter: brightness(1.05);
+}
+
+.act--quiet {
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted-foreground);
+}
+
+.act--quiet:hover {
+  background: var(--accent);
+  color: var(--foreground);
+}
+
+.act--danger {
+  background: transparent;
+  box-shadow: none;
+  color: var(--danger);
+}
+
+.act--danger:hover {
+  background: oklch(0.94 0.04 27 / 0.28);
+}
+
+.act-form {
+  display: inline-flex;
+  margin: 0;
+}
+
+.empty-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.empty-card p {
+  max-width: 26rem;
+  color: var(--muted-foreground);
+  font-size: 1.05rem;
+}
+
+.empty-card .auth-submit {
+  width: auto;
+  min-width: 14rem;
+  padding: 0 1.25rem;
+  text-decoration: none;
 }
