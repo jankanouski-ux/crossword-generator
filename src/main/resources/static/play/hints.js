@@ -1,8 +1,3 @@
-/**
- * Окно подсказок: текущее задание, клетки слова и три действия.
- * Любое действие применяется и сразу закрывает окно.
- */
-
 export class HintsDialog {
   #game;
   #dialog;
@@ -11,12 +6,6 @@ export class HintsDialog {
   #answer;
   #trimButton;
 
-  /**
-   * @param {import('./game.js').Game} game
-   * @param {{dialog: HTMLDialogElement, openButton: HTMLButtonElement, closeButton: HTMLButtonElement,
-   *          clueText: HTMLElement, answer: HTMLElement, reveal: HTMLButtonElement,
-   *          trim: HTMLButtonElement, solve: HTMLButtonElement}} elements
-   */
   constructor(game, elements) {
     this.#game = game;
     this.#dialog = elements.dialog;

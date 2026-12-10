@@ -1,7 +1,3 @@
-/**
- * Панель под полем: текущее задание со стрелками и слово над клавиатурой.
- */
-
 import { EntryStatus, Phase } from './game.js';
 
 const PLURAL_RULES = new Intl.PluralRules('ru');
@@ -17,12 +13,6 @@ export class PanelView {
   #answer;
   #onClear;
 
-  /**
-   * @param {{clueCount: HTMLElement, clueText: HTMLElement, prev: HTMLButtonElement,
-   *          next: HTMLButtonElement, answer: HTMLElement}} elements
-   * @param {(delta: number) => void} onStep
-   * @param {(index: number) => void} onClear нажатие на клетку слова
-   */
   constructor(elements, onStep, onClear) {
     this.#onClear = onClear;
     this.#clueCount = elements.clueCount;

@@ -1,5 +1,3 @@
-/* Сканворды — генератор. Чистый CSS, без фреймворков. */
-
 :root {
   color-scheme: light;
   --background: oklch(0.992 0.012 95);
@@ -80,7 +78,6 @@ button {
   border: 0;
 }
 
-/* ---------- Страница и фон ---------- */
 
 .page {
   position: relative;
@@ -88,7 +85,6 @@ button {
   overflow-x: clip;
 }
 
-/* Скатерть в клетку: два полупрозрачных слоя полос */
 .gingham {
   position: absolute;
   inset: 0 0 auto 0;
@@ -102,7 +98,6 @@ button {
   mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 92%);
 }
 
-/* Плитки-буквы живут только в боковых полях и не касаются ни формы, ни шапки */
 .decor-layer {
   position: absolute;
   inset: 0;
@@ -135,7 +130,6 @@ button {
   }
 }
 
-/* ---------- Шапка ---------- */
 
 .site-header {
   position: sticky;
@@ -189,7 +183,6 @@ button {
   outline-offset: 2px;
 }
 
-/* Название — строчка сканворда: буквы в клеточках с номерами в уголках */
 .title {
   display: flex;
   justify-content: center;
@@ -262,7 +255,6 @@ a.title {
   }
 }
 
-/* ---------- Меню (без JS: чекбокс + :checked) ---------- */
 
 .drawer-overlay {
   position: fixed;
@@ -494,7 +486,6 @@ button.menu-item {
   flex-shrink: 0;
 }
 
-/* ---------- Основная колонка ---------- */
 
 .main {
   position: relative;
@@ -559,7 +550,6 @@ button.menu-item {
   text-wrap: pretty;
 }
 
-/* ---------- Карточка формы ---------- */
 
 .card {
   position: relative;
@@ -621,7 +611,6 @@ legend {
   border-radius: 0.5rem;
 }
 
-/* ---------- Карточки выбора ---------- */
 
 .options {
   display: grid;
@@ -722,7 +711,6 @@ legend {
   color: var(--muted-foreground);
 }
 
-/* Слово-образец: длина и «редкость» слов из словаря */
 .sample {
   display: flex;
   align-items: center;
@@ -754,7 +742,6 @@ legend {
   }
 }
 
-/* Размер сетки */
 
 .mini {
   display: grid;
@@ -795,7 +782,6 @@ legend {
   font-weight: 600;
 }
 
-/* ---------- Листок: превью сетки ---------- */
 
 .sheet {
   display: grid;
@@ -900,7 +886,6 @@ legend {
   font-weight: 700;
 }
 
-/* ---------- Кнопка «Сгенерировать» ---------- */
 
 .actions {
   display: flex;
@@ -1010,9 +995,7 @@ legend {
 }
 
 
-/* ---------- Страница игры (play.html) ---------- */
 
-/* Страница занимает ровно экран: шапка, поле (всё свободное место) и панель снизу */
 .page--game {
   display: flex;
   flex-direction: column;
@@ -1085,7 +1068,6 @@ legend {
   }
 }
 
-/* Вертикальный экран: поле (квадрат) сверху, панель с заданием и клавиатурой занимает остаток */
 .play {
   --panel-min: 17rem;
   position: relative;
@@ -1105,7 +1087,6 @@ legend {
   }
 }
 
-/* Блок под поле: всегда ширина экрана, высота не больше, чем остаётся после панели */
 .board-wrap {
   display: grid;
   flex: none;
@@ -1125,7 +1106,6 @@ legend {
   padding: 0.5rem 0.5rem 0.75rem;
 }
 
-/* Сетка всегда квадратная: сторона равна меньшей из сторон блока */
 .board {
   --line: oklch(0.72 0.14 70 / 0.5);
   --frame-color: oklch(0.8 0.1 72);
@@ -1134,7 +1114,6 @@ legend {
   --frame-padding: 0px;
   --frame-radius: 0px;
   --frame-shadow: 0 1px 0 var(--line), 0 -1px 0 var(--line);
-  /* Внутренний радиус рамки: угловые клетки повторяют его */
   --cell-corner: max(0px, calc(var(--frame-radius) - var(--frame-width)));
   display: grid;
   box-sizing: border-box;
@@ -1145,14 +1124,12 @@ legend {
   overflow: hidden;
   container-type: size;
   background: var(--line);
-  /* Фон не заходит под рамку, а внутри нет отступа: по углам рамка той же толщины, что и по бокам */
   background-clip: padding-box;
   border: var(--frame-width) solid var(--frame-color);
   border-radius: var(--frame-radius);
   box-shadow: var(--frame-shadow);
 }
 
-/* Поле уже блока (его ограничила высота): появляется рамка, чтобы края не были «сырыми» */
 @container (min-aspect-ratio: 1001/1000) {
   .board {
     --frame-width: 3px;
@@ -1164,7 +1141,6 @@ legend {
   }
 }
 
-/* Горизонтальный экран: поле слева квадратом в рамке, панель справа */
 @media (orientation: landscape) and (min-width: 560px) {
   .play {
     flex-direction: row;
@@ -1208,19 +1184,13 @@ legend {
   overflow: hidden;
   background: var(--card);
   font-family: var(--font-serif);
-  /* Одна буква, один размер для всех клеток: зависит только от размера поля */
   font-size: clamp(0.6rem, min(calc(100cqw / var(--n, 9) * 0.55), calc(100cqh / var(--n, 9) * 0.55)), 2.25rem);
   font-weight: 700;
-}
-
-.board__cell--empty {
-  background: var(--secondary);
 }
 
 .board__cell--clue {
   background: var(--primary);
   justify-content: stretch;
-  /* Выносная стрелка заходит в соседнюю клетку */
   overflow: visible;
 }
 
@@ -1234,7 +1204,6 @@ legend {
   padding: 1px;
   overflow: hidden;
   font-family: var(--font-sans);
-  /* Размер подбирает play/clue-fit.js: одинаковый для всех клеток поля */
   font-size: var(--clue-font, 0.6rem);
   font-weight: 700;
   line-height: 1.05;
@@ -1247,7 +1216,6 @@ legend {
   overflow-wrap: anywhere;
 }
 
-/* Состояния клеток (классы ставит play/board-view.js) */
 
 .board__cell--letter {
   cursor: pointer;
@@ -1257,7 +1225,6 @@ legend {
 
 .board__cell--clue {
   cursor: pointer;
-  /* Линия сетки вокруг задания чуть ярче обычной: ложится в зазор между клетками, внутри клетки ничего не отнимает */
   box-shadow: 0 0 0 0.5px var(--clue-edge);
   transition: background-color 0.15s, box-shadow 0.15s;
 }
@@ -1280,7 +1247,6 @@ legend {
   color: var(--foreground);
 }
 
-/* Слой со стрелкой втрое больше клетки и центрирован на ней */
 .board__arrow {
   position: absolute;
   top: -100%;
@@ -1297,7 +1263,6 @@ legend {
   cursor: default;
 }
 
-/* Текущее задание со стрелками */
 
 .clue {
   display: flex;
@@ -1372,7 +1337,6 @@ legend {
   }
 }
 
-/* Слово: белые скруглённые клетки по числу букв */
 
 .answer {
   display: flex;
@@ -1413,7 +1377,6 @@ legend {
   box-shadow: 0 3px 0 oklch(0.72 0.14 70 / 0.45);
 }
 
-/* Слово угадано: зелёные клетки целиком (включая буквы с пересечений) */
 .answer.is-success .answer__slot {
   color: #fff;
   background: var(--success);
@@ -1421,7 +1384,6 @@ legend {
   box-shadow: 0 3px 0 oklch(0.42 0.12 150);
 }
 
-/* Слово неверное: красные только введённые клетки, подтверждённые остаются прежними */
 .answer.is-error .answer__slot:not(.is-locked) {
   color: #fff;
   background: var(--danger);
@@ -1454,7 +1416,6 @@ legend {
   }
 }
 
-/* Клавиатура */
 
 .keyboard {
   display: flex;
@@ -1494,9 +1455,9 @@ legend {
   transition: background-color 0.15s, transform 0.1s, box-shadow 0.1s;
 }
 
-/* Буквы, которых нет в слове, убираются: оставшиеся клавиши смыкаются по центру */
 .key.is-hidden {
-  display: none;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .key:hover {
@@ -1524,7 +1485,6 @@ legend {
   touch-action: manipulation;
 }
 
-/* Окно подсказок */
 
 .hints {
   position: fixed;
@@ -1636,7 +1596,6 @@ legend {
   box-shadow: 0 3px 0 oklch(0.72 0.14 70 / 0.45);
 }
 
-/* Окно печати: лист слева, справа переключатель ориентации и отдельно галочки */
 
 .print-sheet {
   width: min(52rem, calc(100vw - 2rem));
@@ -1779,7 +1738,6 @@ legend {
   }
 }
 
-/* Окно «Сканворд решен!» */
 
 .win {
   width: min(22rem, calc(100vw - 2rem));
@@ -1840,7 +1798,6 @@ legend {
   }
 }
 
-/* ---------- Вход в шапке ---------- */
 
 .account-link {
   justify-self: end;
@@ -1872,7 +1829,6 @@ legend {
   box-shadow: none;
 }
 
-/* ---------- Вход, регистрация, список ---------- */
 
 .auth-grid {
   display: grid;

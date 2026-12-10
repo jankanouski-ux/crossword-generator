@@ -1,25 +1,13 @@
-/**
- * Состояние и правила игры. Ничего не знает о DOM: представления подписываются
- * через subscribe() и перерисовываются по каждому изменению.
- *
- * Буквы живут в клетках, а не в словах, поэтому слово на пересечении
- * автоматически видит буквы соседнего слова.
- *   draft  — введена игроком, ещё не подтверждена (можно стереть);
- *   locked — принадлежит разгаданному слову (стереть нельзя).
- */
-
 import { cellKey, normalizeLetter } from './puzzle.js';
 
 export const FLASH_MS = 1000;
 
 export const Phase = Object.freeze({
   PLAYING: 'playing',
-  /** Слово угадано: 1 с показываем зелёный, ввод заблокирован. */
   CELEBRATING: 'celebrating',
   COMPLETE: 'complete',
 });
 
-/** Состояние слова в панели ответа. */
 export const EntryStatus = Object.freeze({
   EDITING: 'editing',
   WRONG: 'wrong',
@@ -32,8 +20,7 @@ export class Game {
   #flashMs;
   #letters = new Map();
   #solved = new Set();
-  /** Слова, для которых подсказка убрала с клавиатуры лишние буквы. */
-  #trimmed = new Set();
+  #trimmed = new Map();
   #listeners = new Set();
   #flashId = null;
 
@@ -46,7 +33,6 @@ export class Game {
     this.activeId = puzzle.entries[0]?.id ?? null;
   }
 
-  /** Буквы, уже введённые в этом сканворде: «строка,столбец,БУКВА;...». */
   restore(text) {
     if (!text) return;
     for (const part of text.split(';')) {
@@ -69,7 +55,6 @@ export class Game {
     this.#emit();
   }
 
-  /** То, что сейчас стоит в клетках, в том же виде, в каком это лежит в базе. */
   filledText() {
     return [...this.#letters].map(([key, letter]) => `${key},${letter.char}`).join(';');
   }
@@ -78,8 +63,6 @@ export class Game {
     this.#listeners.add(listener);
     return () => this.#listeners.delete(listener);
   }
-
-  // ---------- Запросы ----------
 
   get puzzle() {
     return this.#puzzle;
@@ -101,12 +84,10 @@ export class Game {
     return this.#solved.has(id);
   }
 
-  /** @returns {{char: string, locked: boolean} | undefined} */
   letterAt(key) {
     return this.#letters.get(key);
   }
 
-  /** Клетки слова вместе с буквами, которые в них уже стоят. */
   slotsOf(entry) {
     return entry.cells.map(({ key }) => {
       const letter = this.#letters.get(key);
@@ -117,16 +98,13 @@ export class Game {
   statusOf(entry) {
     if (this.#flashId === entry.id) return EntryStatus.CORRECT;
     if (this.isSolved(entry.id)) return EntryStatus.SOLVED;
-    // Совпавшее слово сразу становится решённым, так что «полное, но нерешённое» всегда неверно.
     return this.#isFull(entry) ? EntryStatus.WRONG : EntryStatus.EDITING;
   }
 
-  /** Стрелки «назад/вперёд» нужны, только если есть куда переходить. */
   get canStep() {
     return this.phase === Phase.PLAYING && this.totalCount - this.solvedCount > 1;
   }
 
-  /** Подсказки доступны, пока идёт ввод (не во время подсветки угаданного слова). */
   get canUseHints() {
     return this.#canEdit();
   }
@@ -135,40 +113,16 @@ export class Game {
     return this.activeId !== null && this.#trimmed.has(this.activeId);
   }
 
-  /**
-   * Можно ли сейчас вводить эту букву. После подсказки остаются только буквы,
-   * которых слову ещё не хватает: уже введённые из набора убираются.
-   */
   isKeyAvailable(char) {
     if (!this.isKeyboardTrimmed) return true;
-    return (this.#missingLetters().get(normalizeLetter(char)) ?? 0) > 0;
+    return this.#trimmed.get(this.activeId).has(normalizeLetter(char));
   }
-
-  /** Сколько раз каждой букве слова ещё не хватает с учётом уже введённых (с повторами). */
-  #missingLetters() {
-    const { answer, cells } = this.activeEntry;
-    const missing = new Map();
-    for (const char of answer) missing.set(char, (missing.get(char) ?? 0) + 1);
-
-    for (const { key } of cells) {
-      const entered = this.#letters.get(key)?.char;
-      if (entered && missing.get(entered) > 0) missing.set(entered, missing.get(entered) - 1);
-    }
-    return missing;
-  }
-
-  // ---------- Навигация ----------
 
   step(delta) {
     if (!this.canStep) return;
     this.#activate(this.#nextUnsolved(this.activeId, delta));
   }
 
-  /**
-   * Нажатие на клетку поля. Клетка с заданием выбирает своё слово.
-   * Клетка на пересечении при повторном нажатии переключает слово.
-   * Решённые слова не выбираются.
-   */
   selectCell(row, col) {
     if (this.phase !== Phase.PLAYING) return;
 
@@ -184,11 +138,8 @@ export class Game {
     if (candidates.length === 0) return;
 
     const current = candidates.findIndex((entry) => entry.id === this.activeId);
-    // current === -1 даёт индекс 0, то есть первое слово клетки.
     this.#activate(candidates[(current + 1) % candidates.length].id);
   }
-
-  // ---------- Ввод ----------
 
   typeLetter(char) {
     if (!this.#canEdit() || !this.isKeyAvailable(char)) return;
@@ -213,7 +164,6 @@ export class Game {
     this.#emit();
   }
 
-  /** Очищает одну клетку слова по номеру; открытые и угаданные буквы не трогает. */
   clearSlot(index) {
     if (!this.#canEdit()) return;
 
@@ -225,9 +175,6 @@ export class Game {
     this.#emit();
   }
 
-  // ---------- Подсказки ----------
-
-  /** Открывает первую слева неверную или пустую букву слова; она становится неизменяемой. */
   revealLetter() {
     if (!this.#canEdit()) return;
 
@@ -240,15 +187,18 @@ export class Game {
     this.#settle([key]);
   }
 
-  /** Оставляет на клавиатуре только те буквы слова, которых ещё не хватает. */
   trimKeyboard() {
     if (!this.#canEdit()) return;
 
-    this.#trimmed.add(this.activeId);
+    const entry = this.activeEntry;
+    const letters = new Set();
+    entry.cells.forEach(({ key }, i) => {
+      if (this.#letters.get(key)?.char !== entry.answer[i]) letters.add(entry.answer[i]);
+    });
+    this.#trimmed.set(entry.id, letters);
     this.#emit();
   }
 
-  /** Подставляет в слово все верные буквы, и оно сразу считается разгаданным. */
   revealAnswer() {
     if (!this.#canEdit()) return;
 
@@ -258,8 +208,6 @@ export class Game {
     });
     this.#settle(entry.cells.map(({ key }) => key));
   }
-
-  // ---------- Внутреннее ----------
 
   #canEdit() {
     return this.phase === Phase.PLAYING && this.activeEntry !== null;
@@ -273,7 +221,6 @@ export class Game {
     return entry.cells.every(({ key }, i) => this.#letters.get(key)?.char === entry.answer[i]);
   }
 
-  /** После новых букв проверяем все слова через изменённые клетки, не только активное. */
   #settle(keys) {
     let activeSolved = false;
     const touched = new Set(keys.flatMap((key) => this.#puzzle.entriesThrough(key)));
@@ -308,7 +255,6 @@ export class Game {
     this.#emit();
   }
 
-  /** Ближайшее нерешённое слово по кругу; решённые пропускаются. */
   #nextUnsolved(fromId, delta) {
     const total = this.totalCount;
     for (let offset = 1; offset <= total; offset++) {

@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 @Component
-@Primary   // из двух реализаций ClueProvider Spring выберет эту
+@Primary
 public class AiaiClueProvider implements ClueProvider {
 
     private static final String SYSTEM_PROMPT =
@@ -49,7 +49,6 @@ public class AiaiClueProvider implements ClueProvider {
 
     @Override
     public Map<String, String> getClues(List<String> words) {
-        // Сначала заглушки: если ИИ не ответит, сканворд всё равно откроется
         Map<String, String> result = fallback.getClues(words);
 
         if (apiKey == null || apiKey.isBlank()) {
@@ -90,7 +89,6 @@ public class AiaiClueProvider implements ClueProvider {
         return (String) message.get("content");
     }
 
-    // Строки вида "СЛОН: Африканский великан" -> в таблицу слово -> подсказка
     private void parseInto(String content, Map<String, String> result) {
         for (String line : content.split("\n")) {
             int colon = line.indexOf(':');

@@ -11,7 +11,6 @@ public class TemplateGenerator {
 
     private final Random random = new Random();
 
-    // Слово: отрезок клеток + его клетка-задание
     public static class Slot {
         public final int row, col, length;
         public final boolean horizontal;
@@ -33,12 +32,11 @@ public class TemplateGenerator {
         }
     }
 
-    // Результат: true в массиве clue = клетка-задание
     public static class Template {
         public final boolean[][] clue;
         public final List<Slot> slots;
         public final int clues;
-        public final int cost; // 0 = ошибок нет
+        public final int cost;
 
         Template(boolean[][] clue, List<Slot> slots, int clues, int cost) {
             this.clue = clue;
@@ -70,7 +68,7 @@ public class TemplateGenerator {
                         || random.nextDouble() < Math.exp((cur.cost - next.cost) / 0.4)) {
                     cur = next;
                 } else {
-                    clue[r][c] = !clue[r][c]; // откат
+                    clue[r][c] = !clue[r][c];
                 }
             }
 
@@ -97,7 +95,6 @@ public class TemplateGenerator {
         return horizontal ? clue[a][b] : clue[b][a];
     }
 
-    // Находит слова, считает ошибки, назначает слову клетку-задание
     private Template evaluate(boolean[][] clue) {
         int n = clue.length;
         List<Slot> slots = new ArrayList<>();
@@ -150,12 +147,11 @@ public class TemplateGenerator {
                     cells.add(new int[]{r, c});
                     clues++;
                 } else if (!covered[r][c]) {
-                    penalty++; // буква вне слов
+                    penalty++;
                 }
             }
         }
 
-        // для каждого слова: какие клетки-задания рядом с его первой буквой
         List<List<Integer>> adj = new ArrayList<>();
         for (Slot s : slots) {
             List<Integer> list = new ArrayList<>();
@@ -193,7 +189,6 @@ public class TemplateGenerator {
         return new Template(clue, slots, clues, cost);
     }
 
-    // Алгоритм Куна: поиск паросочетания слово <-> клетка-задание
     private boolean augment(int s, List<List<Integer>> adj, int[] owner, boolean[] seen) {
         for (int k : adj.get(s)) {
             if (seen[k]) {
@@ -207,7 +202,6 @@ public class TemplateGenerator {
         }
         return false;
     }
-    // Меняем местами задания, если обоим словам от этого станет лучше
     private void tidy(Template t) {
         boolean changed = true;
         while (changed) {
@@ -217,7 +211,7 @@ public class TemplateGenerator {
                     Slot a = t.slots.get(i);
                     Slot b = t.slots.get(j);
                     if (!near(a, b.clueRow, b.clueCol) || !near(b, a.clueRow, a.clueCol)) {
-                        continue; // слову не подходит чужая клетка
+                        continue;
                     }
                     int before = badness(a, a.clueRow, a.clueCol) + badness(b, b.clueRow, b.clueCol);
                     int after = badness(a, b.clueRow, b.clueCol) + badness(b, a.clueRow, a.clueCol);
@@ -235,12 +229,10 @@ public class TemplateGenerator {
         }
     }
 
-    // Клетка (r,c) — одна из 8 соседних с первой буквой слова?
     private boolean near(Slot s, int r, int c) {
         return Math.abs(r - s.row) <= 1 && Math.abs(c - s.col) <= 1;
     }
 
-    // 0 = задание стоит прямо перед словом (слева или сверху), 1 = иначе
     private int badness(Slot s, int r, int c) {
         int prevRow = s.row - (s.horizontal ? 0 : 1);
         int prevCol = s.col - (s.horizontal ? 1 : 0);

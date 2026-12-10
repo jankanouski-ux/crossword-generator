@@ -24,16 +24,13 @@ public class PuzzleService {
     }
 
     public Puzzle create(Difficulty difficulty, int size) {
-        // 1. Слова нужной сложности, длиной от 3 до size-1
         List<String> words = new ArrayList<>();
         for (int len = TemplateGenerator.MIN_LEN; len <= TemplateGenerator.MAX_LEN; len++) {
             words.addAll(dictionary.find(difficulty, len));
         }
 
-        // 2. Расставляем слова (пока с подсказкой-заглушкой)
         Puzzle puzzle = generator.generate(size, words);
 
-        // 3. Подсказки только для слов, которые попали в сетку
         List<String> answers = new ArrayList<>();
         for (Entry e : puzzle.entries()) {
             answers.add(e.answer());
@@ -47,7 +44,6 @@ public class PuzzleService {
         return new Puzzle(size, result);
     }
 
-    /** Точка в конце задания не нужна ни на поле, ни на печати. */
     static String stripTrailingPeriod(String clue) {
         if (clue == null) {
             return null;

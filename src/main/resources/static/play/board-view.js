@@ -1,19 +1,9 @@
-/**
- * Игровое поле: подсветка выбранного слова, буквы, решённые задания.
- * Состояние не хранит, только рисует по Game и сообщает о нажатиях.
- */
-
 import { buildArrow } from './arrow.js';
 import { cellKey } from './puzzle.js';
 
 export class BoardView {
   #cells = new Map();
 
-  /**
-   * @param {HTMLElement} boardEl
-   * @param {import('./puzzle.js').Puzzle} puzzle
-   * @param {(row: number, col: number) => void} onCellPress
-   */
   constructor(boardEl, puzzle, onCellPress) {
     for (const el of boardEl.querySelectorAll('[data-row]')) {
       this.#cells.set(cellKey(el.dataset.row, el.dataset.col), el);

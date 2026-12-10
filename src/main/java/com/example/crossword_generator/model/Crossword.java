@@ -42,7 +42,6 @@ public class Crossword {
     @Column(nullable = false)
     private int size;
 
-    /** Введённые буквы: «строка,столбец,БУКВА;...». Пусто, пока игрок ничего не написал. */
     @Column(length = 4000)
     private String progress;
 

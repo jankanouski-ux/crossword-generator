@@ -16,16 +16,15 @@ import java.util.Set;
 
 public class GridGenerator {
 
-    private static final int NODE_LIMIT = 3000;   // шагов поиска на одну попытку
-    private static final int RESTARTS = 3;        // попыток на один шаблон
-    private static final int BRANCH = 40;         // сколько слов пробуем на каждом шаге
+    private static final int NODE_LIMIT = 3000;
+    private static final int RESTARTS = 3;
+    private static final int BRANCH = 40;
     private static final long TIME_LIMIT_MS = 20000;
-    private static final int ALPHABET = 32;       // А..Я
+    private static final int ALPHABET = 32;
 
     private final Random random = new Random();
     private final TemplateGenerator templateGenerator = new TemplateGenerator();
 
-    // Слова одной длины + индекс «позиция, буква -> слова»
     private static class Bucket {
         final int length;
         final List<String> words = new ArrayList<>();
@@ -38,7 +37,6 @@ public class GridGenerator {
         }
     }
 
-    // состояние поиска
     private Map<Integer, Bucket> buckets;
     private List<Slot> slots;
     private char[][] grid;
@@ -49,7 +47,6 @@ public class GridGenerator {
     private int bestCount;
     private List<Entry> best;
 
-    // synchronized: объект общий для всех запросов, а состояние хранится в полях
     public synchronized Puzzle generate(int size, List<String> words) {
         buckets = buildBuckets(words);
         best = new ArrayList<>();
@@ -60,7 +57,6 @@ public class GridGenerator {
         int templates = 0;
 
         while (!complete && System.currentTimeMillis() < deadline) {
-            // ЭТАП 1: готовая конфигурация без слов
             TemplateGenerator.Template t = templateGenerator.generate(size);
             if (t == null || t.cost != 0 || t.slots.isEmpty()) {
                 continue;
@@ -68,7 +64,6 @@ public class GridGenerator {
             slots = t.slots;
             templates++;
 
-            // ЭТАП 2: слова под эту конфигурацию
             for (int attempt = 0; attempt < RESTARTS && !complete
                     && System.currentTimeMillis() < deadline; attempt++) {
                 grid = new char[size][size];
@@ -86,8 +81,6 @@ public class GridGenerator {
                 + best.size() + ", полностью: " + complete);
         return new Puzzle(size, best);
     }
-
-    // ---------- Словарь с индексом ----------
 
     private Map<Integer, Bucket> buildBuckets(List<String> words) {
         Map<Integer, Bucket> map = new HashMap<>();
@@ -133,7 +126,6 @@ public class GridGenerator {
         return true;
     }
 
-    // Слова, подходящие в отрезок с учётом уже стоящих букв
     private BitSet domain(Slot s) {
         Bucket b = buckets.get(s.length);
         if (b == null) {
@@ -150,17 +142,12 @@ public class GridGenerator {
         return d;
     }
 
-    // ---------- ЭТАП 2: подбор слов с откатом ----------
-
-    // true = все отрезки заполнены
     private boolean solve() {
         nodes++;
         if (nodes > NODE_LIMIT || System.currentTimeMillis() > deadline) {
             return false;
         }
 
-        // Отрезок с наименьшим числом вариантов.
-        // Если хотя бы у одного вариантов нет, шаг назад.
         int pick = -1;
         BitSet pickDom = null;
         int pickCount = Integer.MAX_VALUE;
@@ -185,7 +172,6 @@ public class GridGenerator {
             return true;
         }
 
-        // варианты в случайном порядке
         int[] ids = new int[pickCount];
         int k = 0;
         for (int i = pickDom.nextSetBit(0); i >= 0; i = pickDom.nextSetBit(i + 1)) {
@@ -206,7 +192,6 @@ public class GridGenerator {
             int id = ids[j];
             String w = b.words.get(id);
 
-            // ставим слово, запоминая, какие клетки были пустыми
             boolean[] wasEmpty = new boolean[slot.length];
             for (int i = 0; i < slot.length; i++) {
                 int r = slot.rowAt(i);
@@ -225,7 +210,6 @@ public class GridGenerator {
                 return true;
             }
 
-            // шаг назад
             chosen[pick] = null;
             b.used.clear(id);
             doneCount--;

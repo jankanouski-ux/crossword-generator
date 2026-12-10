@@ -1,18 +1,9 @@
-/**
- * Окно печати. Предпросмотр — тот же адрес, что и скачивание, без заголовка
- * «сохранить файл». По «Скачать PDF» закрываются и окно, и боковое меню.
- */
-
 export class PrintDialog {
   #dialog;
   #form;
   #preview;
   #download;
 
-  /**
-   * @param {{dialog: HTMLDialogElement, openButton: HTMLButtonElement, closeButton: HTMLButtonElement,
-   *          form: HTMLFormElement, preview: HTMLIFrameElement, download: HTMLAnchorElement}} elements
-   */
   constructor(elements) {
     this.#dialog = elements.dialog;
     this.#form = elements.form;

@@ -1,14 +1,5 @@
-/**
- * Ввод: экранная клавиатура и физическая. Только переводит нажатия в
- * команды Game, правил здесь нет.
- */
-
 const RUSSIAN_LETTER = /^[а-яё]$/i;
 
-/**
- * @param {import('./game.js').Game} game
- * @param {HTMLElement} keyboardEl
- */
 export function bindInput(game, keyboardEl) {
   keyboardEl.addEventListener('click', (event) => {
     const key = event.target.closest('.key');

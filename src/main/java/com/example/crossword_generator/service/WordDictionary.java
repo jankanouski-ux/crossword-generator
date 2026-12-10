@@ -37,7 +37,6 @@ public class WordDictionary {
 
     public record MaskHits(List<String> words, boolean more) {}
 
-    /** Подчёркивание — одна буква, звёздочка — сколько угодно, в том числе ноль. */
     public MaskHits findByMask(String raw) {
         if (raw == null || raw.isBlank()) {
             return new MaskHits(List.of(), false);

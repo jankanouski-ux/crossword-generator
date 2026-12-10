@@ -441,17 +441,16 @@ public class PuzzlePdfWriter {
         }
     }
 
-    private record Palette(Color paper, Color letter, Color empty, Color clue, Color accent,
+    private record Palette(Color paper, Color letter, Color clue, Color accent,
                            Color line, Color ink, Color number) {
-        static final Palette COLOR = new Palette(WHITE, WHITE, WHITE, CLUE, CLUE, LINE, INK, HONEY);
-        static final Palette MONO = new Palette(WHITE, WHITE, WHITE, new Color(186, 186, 186),
+        static final Palette COLOR = new Palette(WHITE, WHITE, CLUE, CLUE, LINE, INK, HONEY);
+        static final Palette MONO = new Palette(WHITE, WHITE, new Color(186, 186, 186),
                 new Color(186, 186, 186), BLACK, BLACK, BLACK);
 
         Color fill(CellType type) {
             return switch (type) {
                 case LETTER -> letter;
                 case CLUE -> clue;
-                case EMPTY -> empty;
             };
         }
     }
